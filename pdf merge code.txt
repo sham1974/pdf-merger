@@ -1,0 +1,89 @@
+200/RED%20WHITE%20%20%20IS%20BACKGROUND%20COLOR%20AND%20%20the%20text%20is%20PDF%20MERGE%20with%20perfect%20icon%20related%20to%20the%20text.jpg"/></a></div><p>&nbsp;</p><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge PDF Tool</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(45deg, #007bff, #00c851);
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        h2 {
+            color: #333;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Merge PDF Tool</h2>
+        <input type="file" id="pdfFiles" multiple accept="application/pdf">
+        <br>
+        <button onclick="mergePDFs()">Merge PDFs</button>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        async function mergePDFs() {
+            const files = document.getElementById('pdfFiles').files;
+            if (files.length < 2) {
+                alert("Please select at least two PDFs to merge.");
+                return;
+            }
+
+            document.getElementById("status").innerHTML = "Merging PDFs...";
+
+            const pdfDoc = await PDFLib.PDFDocument.create();
+
+            for (const file of files) {
+                const fileData = await file.arrayBuffer();
+                const pdf = await PDFLib.PDFDocument.load(fileData);
+                const copiedPages = await pdfDoc.copyPages(pdf, pdf.getPageIndices());
+                copiedPages.forEach((page) => pdfDoc.addPage(page));
+            }
+
+            const mergedPdfBytes = await pdfDoc.save();
+            downloadPDF(mergedPdfBytes);
+        }
+
+        function downloadPDF(pdfBytes) {
+            const blob = new Blob([pdfBytes], { type: "application/pdf" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "merged.pdf";
+            link.click();
+            document.getElementById("status").innerHTML = "Merge Complete!";
+        }
+    </script>
+</body>
